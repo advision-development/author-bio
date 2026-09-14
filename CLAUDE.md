@@ -240,6 +240,10 @@ this is the short list of things that look harmless and are not.
   where the section collapses to a single track, or column 2 becomes an implicit
   track hanging off the side. `.abio-more` is named alongside `.abio-pager` in
   all four of those rules for the same reason — it is the same third child.
+  Template 7's masthead is the same trap from the other end: `.abio-t7__top-inner`
+  is `180px | 1fr`, so the breadcrumb trail added to it is pinned
+  `grid-column: 1 / -1` or it auto-places into the portrait column and wraps to
+  four lines beside the photograph.
 - **The pager's rule is opt-in, not shared.** Eight of the ten article lists
   separate rows with `border-bottom`, so the list already closes with a hairline
   and a second one 18px below reads as a mistake. Templates 8 and 10 rule from

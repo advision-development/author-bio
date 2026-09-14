@@ -21,6 +21,8 @@ $abio_t7_show_report = $a['bio'] || ! empty( $d['gallery']['items'] );
 
 	<div class="abio-t7__top abio-panel--dark">
 		<div class="abio-t7__top-inner">
+			<?php include ABIO_PATH . 'templates/partial-crumbs.php'; ?>
+
 			<div class="abio-t7__portrait">
 				<?php echo ABIO_View::media( $a['portrait'], 'medium', 'portrait 3:4', 'abio-t7__portrait-img', $a['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			</div>

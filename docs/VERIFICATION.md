@@ -382,6 +382,29 @@ considering Task 13 complete.
       contributes to it. Note that each author's name is still an `h3`, so a TOC
       configured for h2–h3 will still list the names.
 
+## Breadcrumbs (templates 1 and 7)
+
+- [ ] Template 7 shows the trail across the top of the dark masthead, above
+      **both** the portrait and the name — not inside the 180px portrait
+      column. Measure it: at a container wide enough to keep two tracks, the
+      trail's left edge and width must match the inner wrapper's content box,
+      not the portrait's.
+- [ ] It is On-ink Dim on that band, and uppercase at the band's own tracking.
+      Muted would be a paper colour sitting on ink.
+- [ ] Switch **Breadcrumbs** off in Authors → Settings → Content, or pass
+      `hide="breadcrumbs"`. Template 7's banner must be **identical to what it
+      was before this feature existed** — the row gap that spaces the trail is
+      inert with one row. Compare geometry against the previous version rather
+      than eyeballing it.
+- [ ] Template 1 is unchanged by the shared partial. Its trail is still 12px
+      Muted, sentence case, 28px above the grid. Verified as byte-identical
+      screenshots, not as a reading of the diff.
+- [ ] Give an author a long name and load template 7 at phone width. The trail
+      wraps per crumb — the name takes its own line at the start edge — and the
+      page must not scroll sideways.
+- [ ] The last crumb is plain text, never a link to the page you are on. With
+      no Authors index URL set, that middle crumb is absent rather than dead.
+
 ## The article list control (added with the three nav modes)
 
 Needs an author with more than one page of published posts — several hundred is

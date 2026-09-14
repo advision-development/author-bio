@@ -14,16 +14,7 @@ $a = $d['author'];
 ?>
 <div class="abio-t1">
 
-	<?php if ( ! empty( $d['breadcrumbs'] ) ) : ?>
-		<nav class="abio-t1__crumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'author-bio' ); ?>">
-			<?php foreach ( $d['breadcrumbs'] as $abio_i => $abio_crumb ) : ?>
-				<?php if ( $abio_i ) : ?>
-					<span aria-hidden="true">/</span>
-				<?php endif; ?>
-				<?php echo ABIO_View::optional_link( $abio_crumb['url'], $abio_crumb['label'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-			<?php endforeach; ?>
-		</nav>
-	<?php endif; ?>
+	<?php include ABIO_PATH . 'templates/partial-crumbs.php'; ?>
 
 	<div class="abio-t1__grid">
 		<main class="abio-t1__main">

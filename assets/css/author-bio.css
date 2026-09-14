@@ -392,6 +392,7 @@ img.abio-media { border: 1px solid var(--abio-line); }
 	background: transparent;
 }
 
+.abio-panel--dark .abio-crumbs { color: var(--abio-onink-dim); }
 .abio-panel--dark .abio-pager__step { color: var(--abio-onink); }
 .abio-panel--dark .abio-pager__status { color: var(--abio-onink-dim); }
 .abio-panel--dark .abio-more__button {
@@ -473,7 +474,12 @@ img.abio-media { border: 1px solid var(--abio-line); }
 .abio--t1 { background: var(--abio-paper); }
 .abio-t1 { max-width: calc(1180px * var(--abio-width)); margin: 0 auto; padding: calc(28px * var(--abio-space)) calc(32px * var(--abio-space)) calc(72px * var(--abio-space)); }
 
-.abio-t1__crumbs { display: flex; gap: calc(8px * var(--abio-space)); font-size: 12px; color: var(--abio-muted); margin-bottom: 28px; }
+/* Shared by every template that shows a trail. Wrapping is per crumb rather
+   than inside one: a long author name in a narrow column otherwise breaks
+   mid-name and the second line starts wherever the last separator left off,
+   two-thirds across. With wrap the name takes its own line at the start edge.
+   A trail that fits is laid out identically either way. */
+.abio-crumbs { display: flex; flex-wrap: wrap; gap: calc(8px * var(--abio-space)); font-size: 12px; color: var(--abio-muted); margin-bottom: 28px; }
 
 .abio-t1__grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: calc(56px * var(--abio-space)); align-items: start; }
 .abio-t1__main { display: flex; flex-direction: column; gap: calc(44px * var(--abio-space)); min-width: 0; }
@@ -1092,7 +1098,26 @@ img.abio-media { border: 1px solid var(--abio-line); }
 
 .abio-t7 { background: var(--abio-wash); }
 
-.abio-t7__top-inner { max-width: calc(1240px * var(--abio-width)); margin: 0 auto; padding: calc(44px * var(--abio-space)) calc(40px * var(--abio-space)); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: calc(36px * var(--abio-space)); align-items: center; }
+.abio-t7__top-inner { max-width: calc(1240px * var(--abio-width)); margin: 0 auto; padding: calc(44px * var(--abio-space)) calc(40px * var(--abio-space)); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: calc(36px * var(--abio-space)); row-gap: calc(24px * var(--abio-space)); align-items: center; }
+
+/* The trail spans the masthead rather than sitting in a column of it. Without
+   the pin it auto-places into the 180px portrait track and wraps to four lines
+   beside the photograph — the same trap templates 2 and 9 sprang on the pager.
+   The row-gap above exists for this row and is inert without it: the banner has
+   one row when there is no trail, and a row gap needs two.
+
+   Uppercase at the masthead's own tracking. This band is built from wide-set
+   capitals — the kicker above the name is .24em — and a 12px sentence-case line
+   dropped into it reads as body copy that wandered in. The margin-bottom the
+   shared rule carries is for a trail sitting on paper above a page; here the
+   grid owns the spacing, so it goes. */
+.abio-t7__top-inner > .abio-crumbs {
+	grid-column: 1 / -1;
+	margin-bottom: 0;
+	font-size: 11px;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+}
 
 .abio-t7__portrait-img { aspect-ratio: 3 / 4; width: 100%; object-fit: cover; }
 

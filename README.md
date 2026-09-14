@@ -73,6 +73,12 @@ section, in both modes.
 | 9 | `research-note` | Single paper sheet, numbered analyst sections |
 | 10 | `brand-feature` | Oversized hero, asymmetric gallery, dark statement band |
 
+Breadcrumbs — `Home / Authors / <name>` — are shown by templates **1** and
+**7**: above the page on 1, across the top of the dark masthead on 7. They
+follow **Authors → Settings → Content → Breadcrumbs**, and `hide="breadcrumbs"`
+suppresses them for one placement. The middle crumb appears only once an
+**Authors index URL** is set.
+
 ## Author resolution
 
 1. The `user` or `id` attribute, when given.

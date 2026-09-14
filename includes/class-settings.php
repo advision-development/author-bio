@@ -661,7 +661,7 @@ class ABIO_Settings {
 				);
 
 				echo '<p class="description">'
-					. esc_html__( 'The pitch appears as a bordered box in most templates and as the hero button in templates 8 and 10; switching it off removes both. Breadcrumbs are shown by template 1. Individual shortcodes can still suppress either with hide="pitch" or hide="breadcrumbs".', 'author-bio' )
+					. esc_html__( 'The pitch appears as a bordered box in most templates and as the hero button in templates 8 and 10; switching it off removes both. Breadcrumbs are shown by templates 1 and 7. Individual shortcodes can still suppress either with hide="pitch" or hide="breadcrumbs".', 'author-bio' )
 					. '</p>';
 
 				echo '<p class="description">'

@@ -532,6 +532,25 @@ same partial the page itself used, so a row that was fetched and a row that was
 printed are the same markup. Nothing in the JavaScript knows what a row looks
 like.
 
+### Breadcrumb Trail
+
+`Home / Authors / <name>`, separated by slashes that are decorative and hidden
+from the accessibility tree; the `<nav>`'s own label names the trail. The last
+crumb is the author and carries no link, because the page is not a link to
+itself. A missing Authors index URL drops that middle crumb rather than
+rendering it dead.
+
+One view, two treatments. On paper — template 1 — it is 12px Muted above the
+page, sentence case, 28px clear beneath it. Inside an inverted masthead —
+template 7 — it takes On-ink Dim and the band's own voice: 11px uppercase at
+.12em, the tracking the kicker beside the name already uses. A 12px
+sentence-case line dropped into that band reads as body copy that wandered in,
+which is the whole reason the treatment differs rather than the markup.
+
+In the masthead it spans the full width above both columns rather than sitting
+in one of them. Crumbs wrap per crumb, so a long name in a narrow column takes
+its own line at the start edge instead of breaking mid-name two-thirds across.
+
 ### Visually Hidden Text
 
 `.abio-sr-only` clips text to a one-pixel box while leaving it in the
