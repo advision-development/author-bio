@@ -10,12 +10,45 @@ class ABIO_Assets {
 
 	const HANDLE = 'abio';
 
+	/** The Show more script. Separate handle: most pages never need it. */
+	const SCRIPT = 'abio-more';
+
 	public static function register() {
 		wp_register_style(
 			self::HANDLE,
 			ABIO_URL . 'assets/css/author-bio.css',
 			array(),
 			ABIO_VERSION
+		);
+
+		wp_register_script(
+			self::SCRIPT,
+			ABIO_URL . 'assets/js/author-bio.js',
+			array(),
+			ABIO_VERSION,
+			true
+		);
+
+		// The endpoint and the two strings the script has to say out loud. No
+		// nonce: this fetches published articles and changes nothing, exactly
+		// as the page-number link beside it does, and a nonce baked into a
+		// full-page cache would expire while the HTML holding it did not.
+		wp_localize_script(
+			self::SCRIPT,
+			'abioMore',
+			array(
+				'endpoint' => admin_url( 'admin-ajax.php' ),
+				'action'   => ABIO_Ajax::ACTION,
+				// The page variable lives in one place in PHP; the script is
+				// told it rather than knowing it.
+				'pageVar'  => ABIO_Articles::PAGE_VAR,
+				// Not a setting. The button's own text is the site's to choose;
+				// what it says mid-request is a state, and one more settings
+				// field for a string nobody reads twice is not worth the row.
+				'loading'  => __( 'Loading…', 'author-bio' ),
+				'loaded'   => __( 'More articles loaded.', 'author-bio' ),
+				'failed'   => __( 'Those articles could not be loaded.', 'author-bio' ),
+			)
 		);
 	}
 
@@ -26,5 +59,12 @@ class ABIO_Assets {
 	 */
 	public static function enqueue() {
 		wp_enqueue_style( self::HANDLE );
+	}
+
+	/**
+	 * Only for a page that actually rendered a Show more button.
+	 */
+	public static function enqueue_script() {
+		wp_enqueue_script( self::SCRIPT );
 	}
 }

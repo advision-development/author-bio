@@ -103,18 +103,12 @@ $abio_t6_show_photos = $abio_t6_has_gallery || $a['portrait'];
 		<section id="abio-edits" class="abio-t6__section abio-t6__section--edits">
 			<h2 class="abio-t6__heading"><?php esc_html_e( 'Latest edits', 'author-bio' ); ?></h2>
 			<ul class="abio-t6__edits">
-				<?php foreach ( $d['edits'] as $e ) : ?>
-					<li>
-						<span class="abio-t6__edit-date"><?php echo esc_html( $e['date'] ); ?></span>
-						<span class="abio-t6__edit-type"><?php echo esc_html( $e['type'] ); ?> · <?php echo esc_html( $e['status'] ); ?></span>
-						<div class="abio-t6__edit-body">
-							<h3><a href="<?php echo esc_url( $e['url'] ); ?>"><?php echo esc_html( $e['title'] ); ?></a></h3>
-							<p><?php echo esc_html( $e['summary'] ); ?></p>
-						</div>
-						<span class="abio-t6__edit-time"><?php echo esc_html( $e['readTime'] ); ?></span>
-					</li>
-				<?php endforeach; ?>
+				<?php $abio_rows = $d['edits']; ?>
+				<?php include ABIO_PATH . 'templates/partial-edits-6.php'; ?>
 			</ul>
+
+			<?php include ABIO_PATH . 'templates/partial-pager.php'; ?>
+			<?php include ABIO_PATH . 'templates/partial-more.php'; ?>
 		</section>
 	<?php endif; ?>
 

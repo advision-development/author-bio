@@ -126,20 +126,12 @@ foreach ( $d['nav'] as $n ) {
 					<h2><?php esc_html_e( 'Latest edits', 'author-bio' ); ?></h2>
 				</div>
 				<ul class="abio-t5__edits">
-					<?php foreach ( $d['edits'] as $e ) : ?>
-						<li>
-							<div class="abio-t5__edit-body">
-								<h3><a href="<?php echo esc_url( $e['url'] ); ?>"><?php echo esc_html( $e['title'] ); ?></a></h3>
-								<p><?php echo esc_html( $e['summary'] ); ?></p>
-							</div>
-							<div class="abio-t5__edit-meta">
-								<span><?php echo esc_html( $e['date'] ); ?></span>
-								<span><?php echo esc_html( $e['type'] ); ?></span>
-								<span><?php echo esc_html( $e['readTime'] ); ?></span>
-							</div>
-						</li>
-					<?php endforeach; ?>
+					<?php $abio_rows = $d['edits']; ?>
+					<?php include ABIO_PATH . 'templates/partial-edits-5.php'; ?>
 				</ul>
+
+				<?php include ABIO_PATH . 'templates/partial-pager.php'; ?>
+				<?php include ABIO_PATH . 'templates/partial-more.php'; ?>
 			</section>
 		<?php endif; ?>
 

@@ -186,8 +186,8 @@ this is the short list of things that look harmless and are not.
   `ABIO_Settings::sanitize()` reads a missing checkbox as "off" — correct,
   because an unchecked box posts nothing — so saving the Colors tab would
   switch off Pitch box, Breadcrumbs and Unconfigured authors and empty the
-  selected-authors list. Verified by counting inputs: all 32 settings keys
-  appear inside the single form.
+  selected-authors list. Verified by counting inputs: all 36 settings keys
+  appear inside the single form, and every one of them has an input.
 - **The admin is WordPress's surface, not this plugin's.** `DESIGN.md` governs
   the author page. The settings screen uses core's `nav-tab`, `form-table`,
   `button`, `wp-color-picker` and `--wp-admin-theme-color`, so it follows the
@@ -215,6 +215,98 @@ this is the short list of things that look harmless and are not.
   `ABIO_Schema::script()` is the single place any of this is emitted; do not
   hand-build a second one.
 
+- **Article paging is `abio_page`, never `paged`.** On an author archive the
+  main query already owns `paged`, so reusing it would repaginate the theme's
+  own post loop at the same time as ours. `ABIO_Articles::PAGE_VAR` is the one
+  place the name lives, links come from `page_url()` — root-relative on purpose,
+  because pasting `REQUEST_URI` onto `home_url()` doubles the directory on a
+  subdirectory install — and page 1 drops the variable so the first page keeps
+  one address. Every link carries `#abio-edits`, the section id all ten
+  templates already have.
+- **`FOUND_ROWS()` returns 0 when the LIMIT offset is past the last row.** So
+  the out-of-range query cannot be asked how many pages exist: `found_posts` and
+  `max_num_pages` both come back 0 for an author with hundreds of posts, and the
+  obvious clamp — `$page = $query->max_num_pages` — silently does nothing. The
+  page then renders empty, which takes the whole section and its pager off the
+  page and strands whoever followed that URL. `page_for_user()` runs a separate
+  one-row count query on that path and refetches the last real page; both extra
+  queries only ever run for a page number that does not exist.
+- **A pager added to a `label | content` section lands in the label column.**
+  Templates 2 and 9 lay their sections out as `grid-template-columns: 180px
+  minmax(0, 1fr)` with the heading in track one and the list in track two, so a
+  third child auto-places back into the narrow track — the pager rendered 180px
+  wide with its rule under the heading instead of under the list. Both are
+  pinned with `grid-column: 2`, and both reset to `1` inside the breakpoint
+  where the section collapses to a single track, or column 2 becomes an implicit
+  track hanging off the side. `.abio-more` is named alongside `.abio-pager` in
+  all four of those rules for the same reason — it is the same third child.
+- **The pager's rule is opt-in, not shared.** Eight of the ten article lists
+  separate rows with `border-bottom`, so the list already closes with a hairline
+  and a second one 18px below reads as a mistake. Templates 8 and 10 rule from
+  the top instead and close open, so only there does the pager draw the closing
+  rule — `.abio-t8__activity + .abio-pager` and
+  `.abio-t10__edits-list + .abio-pager`, each in that list's own hairline colour
+  and row padding. Do not promote it to `.abio-pager`. `.abio-more` carries the
+  same pair — and therefore needs `.abio-more.abio-more--done` to strip them
+  when the button removes itself on the last page: those sibling rules are
+  (0,2,0), so a single-class reset loses to them and leaves 8 and 10 closing the
+  list with a hairline that has nothing under it.
+- **Over-fetching breaks `paged`.** Show more asks for `count + 1` rows so the
+  extra one can answer "is there another page" without a `FOUND_ROWS()` count —
+  which is what makes it cost exactly what no control costs. But WP_Query
+  derives its offset by multiplying the page number by `posts_per_page`, so with
+  `paged` set, page 2 starts one row late and every page drifts further until a
+  page inside the real range comes back empty. Caught on a 20-post author:
+  page 4 of 4 returned nothing. Show more therefore states `offset` in rendered
+  rows and never sets `paged`; the pager, which does not over-fetch, still does.
+- **Show more is a link, and stays one.** `templates/partial-more.php` renders
+  an `<a>` whose href is the real `?abio_page=N` address, and the script
+  upgrades it in place. That is not politeness about no-JS: it is what keeps the
+  articles reachable and crawlable, and it is why a failed request can simply
+  stop intercepting and let the next click navigate. Do not turn it into a
+  `<button>`.
+- **The endpoint checks no nonce, and must clamp everything instead.**
+  `ABIO_Ajax::more()` reads published posts and writes nothing — the same thing
+  the link beside it does — and a nonce baked into a full-page-cached document
+  would expire while the HTML holding it did not. Every parameter arrives from
+  the client: the user must exist, count is clamped 1–50, template to 1–10, and
+  post types go through `ABIO_Articles::post_types()`, which accepts only
+  publicly viewable ones. Weakening any of those turns a read of published posts
+  into a read of something else.
+- **`admin-ajax.php` is an admin request, and WordPress changes the excerpt
+  there.** Core registers `block_core_post_excerpt_excerpt_length` at
+  `PHP_INT_MAX` behind a bare `is_admin()`, so `apply_filters(
+  'excerpt_length', 55 )` returns **101** in any AJAX handler. `ABIO_Articles::summary()`
+  reads that filter, so a fetched row arrived with a visibly longer teaser than
+  the row printed above it — same article, same list, two lengths. `ABIO_Ajax`
+  lifts the filter for the render and puts it back. Treat this as the shape of
+  the problem rather than the whole of it: anything rendered in an admin request
+  and shown on the front end has to be checked against the front-end output, not
+  assumed equal to it.
+- **The loading ring is out of flow on purpose.** As a flex child it widened
+  the button by 8px the instant it appeared — 124px to 132px, measured — which
+  is the shift the script's width lock exists to prevent. It is absolutely
+  positioned in padding the button already had. The lock itself is `min-width`
+  rather than `width`: a site whose label is shorter than "Loading…" needs the
+  room, and clipping a word is worse than a wider button. It is also the
+  stylesheet's only `@keyframes`; `DESIGN.md`'s Elevation & Depth section
+  records why that exception exists and what it does not license.
+- **The disabled state is three things, and the JS one is the real one.**
+  `pointer-events: none` and `aria-disabled` describe the state; the `busy`
+  flag in the click handler is what actually refuses a second request, because
+  a stylesheet that fails to load must not turn one press into three. Verified
+  by pressing three times mid-flight and counting rows: 20 to 40, not 60.
+- **A clamped page must not be appended.** `page_for_user()` answers an
+  out-of-range page with the last real one, which is right for a link somebody
+  followed and wrong for Show more: appending rows the list is already showing
+  duplicates them. The endpoint compares the page it got back with the page it
+  asked for, and returns nothing when they differ.
+- **The ten row partials are the parity contract.** `templates/partial-edits-N.php`
+  holds each layout's `<li>` markup, included by the template for page one and
+  by `ABIO_Ajax` for every page after it. Nothing in `assets/js/author-bio.js`
+  knows what a row looks like — it inserts HTML it was handed. Building rows in
+  JavaScript instead would put ten layouts' markup in two places, and five of
+  them join two fields with a `·` that would then live in both.
 - **`get_post_meta( 0, … )` returns `false`, not `''`.** A virtual profile —
   the catch-all built from a WordPress user with no Author Profile post — has
   no post behind it, so every `'' === $value` fallback in `author()` silently
@@ -232,7 +324,16 @@ archive's queried object → current post's author) and includes one template; i
 that author has no profile it falls back to `ABIO_Profile::fallback_for_user()`,
 a virtual profile backed by the WordPress user alone.
 Colour comes from `ABIO_Palette`, articles and stats from `ABIO_Articles` and
-`ABIO_Stats`. `ABIO_Directory` is the one query path for listing profiles —
+`ABIO_Stats`. `ABIO_Articles::page_for_user()` is the one article query — it
+returns rows plus the page figures, and `for_user()` is a wrapper over it for
+callers with no pager to draw; `ABIO_Profile` turns those figures into
+`$d['edits_pager']` and `$d['edits_more']`, each empty unless there is a second
+page to reach and never both filled, rendered by `templates/partial-pager.php`
+and `templates/partial-more.php` — two single views every template includes.
+Which of the three controls a placement gets is resolved once, in
+`ABIO_Shortcode::nav_mode()`, from the `nav` attribute, then the older
+`paginate` attribute, then `ABIO_Settings::articles_nav()`. `ABIO_Ajax` answers
+Show more's request by including the same `partial-edits-N.php` the page did. `ABIO_Directory` is the one query path for listing profiles —
 both `[author_bio_list]` and every template's "Other authors" block go through
 it, so the two can never disagree about who counts as an author.
 `ABIO_Schema` turns either shape into JSON-LD (`ProfilePage`/`Person` for a

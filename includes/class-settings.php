@@ -36,6 +36,11 @@ class ABIO_Settings {
 			'default_template'   => '1',
 			'default_count'      => 6,
 			'default_post_types' => 'post',
+			// How the article list is navigated: a Show more button, the
+			// Newer / Older pager, or neither. One or the other — never both
+			// under one list.
+			'articles_nav'       => 'more',
+			'show_more_label'    => __( 'Show more', 'author-bio' ),
 			'typeface'           => 'theme',
 			'show_pitch'         => 1,
 			'show_breadcrumbs'   => 1,
@@ -305,6 +310,59 @@ class ABIO_Settings {
 	}
 
 	/**
+	 * The three ways an article list can be navigated.
+	 *
+	 * @return array slug => label
+	 */
+	public static function article_navs() {
+		return array(
+			'more'  => __( 'Show more button', 'author-bio' ),
+			'pager' => __( 'Newer / Older pager', 'author-bio' ),
+			'none'  => __( 'No control', 'author-bio' ),
+		);
+	}
+
+	/**
+	 * The stored navigation mode, honouring what a site chose before this
+	 * setting existed.
+	 *
+	 * Settings saved by 1.6.0 and earlier carry the old `paginate_articles`
+	 * checkbox and no mode at all. Reading the default in that case would
+	 * silently swap a site's pager for a Show more button, so the raw stored
+	 * option is consulted rather than the merged one: a site that asked for
+	 * pagination keeps it until someone changes it on this screen.
+	 *
+	 * @return string One of article_navs().
+	 */
+	public static function articles_nav() {
+		$stored   = get_option( self::OPTION, array() );
+		$stored   = is_array( $stored ) ? $stored : array();
+		$defaults = self::defaults();
+
+		if ( ! isset( $stored['articles_nav'] ) ) {
+			return empty( $stored['paginate_articles'] ) ? $defaults['articles_nav'] : 'pager';
+		}
+
+		$mode = sanitize_key( is_scalar( $stored['articles_nav'] ) ? $stored['articles_nav'] : '' );
+
+		return array_key_exists( $mode, self::article_navs() ) ? $mode : $defaults['articles_nav'];
+	}
+
+	/**
+	 * The Show more button's label. Never empty: a button with no text is a
+	 * control nobody can use, so a cleared field falls back to the default
+	 * rather than rendering blank.
+	 *
+	 * @return string
+	 */
+	public static function show_more_label() {
+		$label    = trim( (string) self::get( 'show_more_label', '' ) );
+		$defaults = self::defaults();
+
+		return '' !== $label ? $label : $defaults['show_more_label'];
+	}
+
+	/**
 	 * Register the option and its sanitizer.
 	 */
 	public static function register() {
@@ -326,7 +384,7 @@ class ABIO_Settings {
 		$input = is_array( $input ) ? $input : array();
 		$clean = array();
 
-		foreach ( array( 'site_name', 'pitch_title', 'pitch_cta', 'default_post_types' ) as $key ) {
+		foreach ( array( 'site_name', 'pitch_title', 'pitch_cta', 'default_post_types', 'show_more_label' ) as $key ) {
 			$clean[ $key ] = isset( $input[ $key ] ) ? sanitize_text_field( self::scalar( $input[ $key ] ) ) : '';
 		}
 
@@ -378,6 +436,7 @@ class ABIO_Settings {
 		// Each of these is a choice from a fixed list, so an unknown value
 		// falls back to the designed default rather than reaching the CSS.
 		foreach ( array(
+			'articles_nav'  => array( 'more', self::article_navs() ),
 			'corners'       => array( 'soft', self::corner_styles() ),
 			'content_width' => array( 'default', self::content_widths() ),
 			'density'       => array( 'default', self::densities() ),
@@ -526,12 +585,31 @@ class ABIO_Settings {
 						array( 'default_template', __( 'Default template (1–10)', 'author-bio' ), 'text' ),
 						array( 'default_count', __( 'Articles shown', 'author-bio' ), 'text' ),
 						array( 'default_post_types', __( 'Article post types (comma-separated)', 'author-bio' ), 'text' ),
+						array(
+							'articles_nav',
+							__( 'Article list control', 'author-bio' ),
+							'select',
+							self::article_navs(),
+						),
+						array( 'show_more_label', __( '“Show more” button text', 'author-bio' ), 'text' ),
 					),
 					$values
 				);
 
 				echo '<p class="description">'
 					. esc_html__( 'These apply to any [author_bio] or [author_bio_list] that does not set the attribute itself.', 'author-bio' )
+					. '</p>';
+
+				echo '<p class="description">'
+					. esc_html__( 'One control, or none — the two are alternatives, and “Articles shown” is the page size for both. Either only appears once an author has published more than one page’s worth.', 'author-bio' )
+					. '</p>';
+
+				echo '<p class="description">'
+					. esc_html__( 'Show more loads the next articles in place and adds them to the list, without leaving the page. Where JavaScript does not run it stays a plain link to the next page, so the articles are still reachable. The Newer / Older pager carries the page in the URL as ?abio_page=2, which gives every page its own address.', 'author-bio' )
+					. '</p>';
+
+				echo '<p class="description">'
+					. esc_html__( 'One [author_bio] can override the setting with nav="more", nav="pager" or nav="none".', 'author-bio' )
 					. '</p>';
 
 				self::section(

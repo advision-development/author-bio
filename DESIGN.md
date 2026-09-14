@@ -324,6 +324,18 @@ as a one-off on a single component, and it should keep in mind that the plugin
 renders inside host pages it does not control, where a floating element is more
 likely to collide with the theme than a flat one.
 
+**One animation now exists**, and it is the whole of the exception: `abio-spin`,
+a linear 0.7s rotation on the Show More ring, live only while a request is in
+flight. It is here because that request is bounded by the host site's own boot
+time rather than by anything this plugin does — sixteen seconds on a real
+install — and a state that lasts that long has to look like a state. It obeys
+`prefers-reduced-motion: reduce` by keeping the ring and stopping the rotation,
+since the swapped label carries the message on its own.
+
+The rule the rest of the system should inherit from it: motion belongs to
+something the reader is waiting on, not to something they are looking at.
+Nothing that renders on page load animates, and that has not changed.
+
 ### Named Rules
 
 **The Optional-Section Rule.** The pitch box and the breadcrumb trail are
@@ -439,6 +451,86 @@ Every image renders through one helper that returns either a real bordered
 photograph or the hatched empty frame with a small uppercase caption naming
 the expected crop. The source may be an attachment or a URL — the catch-all
 page passes a WordPress avatar — but the two states are the only two states. There is no third state and no broken-image case.
+
+### Article Pager
+
+One control, shared by all ten templates, sitting directly under the article
+list it turns: `← Newer` at the start edge, `Page N of M` centred, `Older →` at
+the end edge. Links are 12px in Dim; the status is 11px uppercase Muted with
+`tabular-nums`, the same treatment as an eyebrow, because it is a label rather
+than a destination.
+
+The three cells are laid on `1fr auto 1fr` and the status is placed on the
+middle track. On the first page there is no Newer and on the last no Older, and
+centring on the middle track is what holds the status in one place across all
+three states instead of letting it slide as the ends appear and vanish. The
+empty end cell paints nothing, so this is not the dead cell the stat tiles
+forbid.
+
+**It carries no rule of its own.** Eight of the ten lists separate their rows
+with a bottom border, so the list already closes with a hairline, and a second
+one eighteen pixels below reads as a mistake rather than as structure. The two
+that separate with a top border (8, 10) leave their bottom edge open, so there
+— and only there — the pager supplies the closing rule, in that list's own
+hairline colour and at that list's own row padding.
+
+Below a container width of 380px the row becomes a centred stack: at that
+measure the status collides with the links either side of it.
+
+An absent end renders as nothing at all, never as a greyed-out control, and the
+pager itself is absent whenever there is only one page — a control that cannot
+do anything is not a control.
+
+### Show More
+
+The pager's alternative, in the same place under the same list — the two are
+never both rendered, so they never compete for the space. A single centred
+control: 11px uppercase Dim on a one-pixel Line border, `9px 20px` of padding.
+Hover moves the border and the text to Accent and states `text-decoration:
+none`, because the base link hover underlines and an underline inside a bordered
+control reads as a mistake.
+
+It is deliberately quieter than the pitch box's CTA. That button asks for the
+action the page is about; this one asks for more of what is already there, and
+an accent fill here would make the two compete.
+
+**It is a link, not a button.** Its `href` is the real next page of the same
+list, which is the whole control where nothing scripts the page: the articles
+stay reachable and a crawler follows a link rather than meeting a dead end. The
+script upgrades it in place, and steps back out of the way if a request fails —
+the next press then navigates, as it would have without the script.
+
+Rules follow the pager's: eight of the ten lists already close with a row
+hairline and this adds none, while **8** and **10** rule their rows from the top
+and so supply their own closing rule here, in that list's colour and padding.
+Below 380px the button fills the measure rather than leaving two thin margins
+either side.
+
+**While it waits.** The label swaps to "Loading…", the control dims to 55% and
+stops being a pointer target, and an 11px ring in `currentColor` turns in the
+button's left padding. The three say the same thing three ways, which is
+deliberate: the request costs whatever the host site costs to boot — sixteen
+seconds on one real install — and across a wait that long a control that looks
+unchanged reads as one that did not hear the press.
+
+The ring sits out of flow, in padding the button already had. In flow it widened
+the control by eight pixels at the moment of pressing it, which is the one thing
+the state must not do. The script locks the button's width before swapping the
+label for the same reason, as a floor rather than a fixed width: a site whose
+label is shorter than "Loading…" needs the room, and a clipped word is worse
+than a wider button.
+
+The site's own label is never used for this. The button's text is the site's to
+choose; what it says mid-request is a state.
+
+When the last page has been reached the link removes itself — a control that
+cannot do anything is not a control — and what remains is the status line screen
+readers are listening to, at zero height, painting nothing.
+
+Appended rows are not built by the script. They arrive as rendered HTML from the
+same partial the page itself used, so a row that was fetched and a row that was
+printed are the same markup. Nothing in the JavaScript knows what a row looks
+like.
 
 ### Visually Hidden Text
 

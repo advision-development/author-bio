@@ -2,7 +2,7 @@
 Requires at least: 6.0
 Requires PHP: 7.4
 Tested up to: 6.9
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 
 Renders a full author page from an [author_bio] shortcode, backed by a
 dedicated Author Profile admin screen linked to a WordPress user.
@@ -26,6 +26,10 @@ count      - how many articles to list. Default: 6 (settings).
 post_type  - comma-separated post types for the article list. Default: post (settings).
 hide       - comma-separated sections to omit. Default: none.
 others     - other-author cards; 0 disables. Default: 2.
+nav        - more, pager, or none: which control sits under the article list.
+             Default: whatever Authors -> Settings says.
+paginate   - 1 or 0, the older spelling of nav="pager" / nav="none".
+             An explicit nav wins over it.
 
 Sections accepted by hide: stats, gallery, focus, edits, experience,
 credentials, follows, others, pitch.
@@ -55,6 +59,27 @@ by default and switched on in Authors -> Settings -> General, because an SEO
 plugin such as Yoast or Rank Math already describes authors and two Person
 graphs for one person is worse than one. The abio_schema_enabled filter
 overrides the setting either way.
+
+The article list carries one control, chosen in Authors -> Settings -> General,
+and "Articles shown" is the page size either way:
+
+Show more (the default) adds a button under the list. Pressing it fetches the
+next articles and adds them to the list without leaving the page. While it is
+fetching, the button says "Loading...", dims, and cannot be pressed again. Its
+text is yours to set, in the same place. Where JavaScript does not run it stays a plain
+link to the next page, so nothing becomes unreachable, and search engines follow
+it as a link.
+
+Newer / Older is the pager. It carries the page in the URL as ?abio_page=2, so
+every page has its own address, and it replaces the list rather than adding to
+it. Two [author_bio] blocks on one page share the variable and so turn together.
+
+No control stops at the first few articles, which is what versions before 1.6.0
+did.
+
+Either control appears only once an author has published more than one page's
+worth, and a page number past the end renders the last real page rather than an
+empty section.
 
 Templates:
 

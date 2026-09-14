@@ -99,15 +99,12 @@ $abio_t7_show_report = $a['bio'] || ! empty( $d['gallery']['items'] );
 				<section id="abio-edits" class="abio-t7__card">
 					<h2 class="abio-t7__card-heading"><?php esc_html_e( 'Box score · recent bylines', 'author-bio' ); ?></h2>
 					<ul class="abio-t7__edits">
-						<?php foreach ( $d['edits'] as $e ) : ?>
-							<li>
-								<span class="abio-t7__edit-date"><?php echo esc_html( $e['date'] ); ?></span>
-								<span class="abio-t7__edit-type"><?php echo esc_html( $e['type'] ); ?> · <?php echo esc_html( $e['status'] ); ?></span>
-								<a href="<?php echo esc_url( $e['url'] ); ?>"><?php echo esc_html( $e['title'] ); ?></a>
-								<span class="abio-t7__edit-time"><?php echo esc_html( $e['readTime'] ); ?></span>
-							</li>
-						<?php endforeach; ?>
+						<?php $abio_rows = $d['edits']; ?>
+						<?php include ABIO_PATH . 'templates/partial-edits-7.php'; ?>
 					</ul>
+
+					<?php include ABIO_PATH . 'templates/partial-pager.php'; ?>
+					<?php include ABIO_PATH . 'templates/partial-more.php'; ?>
 				</section>
 			<?php endif; ?>
 

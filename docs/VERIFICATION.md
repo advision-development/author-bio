@@ -381,3 +381,117 @@ considering Task 13 complete.
 - [ ] If a table-of-contents block is on the page, confirm the index no longer
       contributes to it. Note that each author's name is still an `h3`, so a TOC
       configured for h2–h3 will still list the names.
+
+## The article list control (added with the three nav modes)
+
+Needs an author with more than one page of published posts — several hundred is
+better, because the interesting cases are the last page and a page number past
+it. On bookmakersreview `martin-green` has around 730.
+
+- [ ] **Authors → Settings → General → Article list control.** Three modes,
+      and exactly one control under the list in each: Show more, the
+      `← Newer · Page N of M · Older →` pager, or nothing. Never two at once,
+      including with `paginate="1" nav="more"` set on the same shortcode.
+- [ ] **Show more is the default.** A site that never opens the setting gets
+      it; a site that saved settings under 1.6.0 or earlier **with pagination
+      switched on keeps the pager**, because the upgrade reads the old
+      checkbox. Check both: a stored `paginate_articles = 1` with no
+      `articles_nav` resolves to `pager`.
+- [ ] **“Show more” button text.** Set it to something else and confirm the
+      button says it. Clear the field: the button must say "Show more" rather
+      than rendering with no text at all.
+- [ ] Press Show more. The next articles are **added below** the ones already
+      there — not replacing them — the URL does not change, and the page does
+      not reload. Walk it to the end and read every title: no article appears
+      twice and none is skipped. The `?abio_page=` boundary arithmetic is the
+      thing this catches; the list fetches one row more than it shows, so a
+      page number multiplied by the wrong figure drifts by a row per press.
+- [ ] **Compare a fetched row against a printed one, character by character.**
+      Load `?abio_page=2` and press Show more from page 1, then diff the same
+      article's `<li>` from each. They must be identical. The teaser is the
+      thing that breaks here: `admin-ajax.php` is an admin request, and core
+      raises `excerpt_length` to 101 words for all of those, so an unguarded
+      endpoint returns a longer summary than the page printed.
+- [ ] **Watch the button while it waits** — best on a slow install, where the
+      request takes seconds. The label becomes "Loading…", the control dims and
+      stops responding to the pointer, and a ring turns in its left padding.
+      `aria-disabled="true"` on the link and `aria-busy="true"` on the
+      container.
+- [ ] **Press it repeatedly while it is loading.** Two or three more presses
+      must produce exactly one page of new rows, not two or three. Count the
+      rows afterwards — 20 becomes 40, never 60.
+- [ ] **Measure the button's width before, during and after.** All three must
+      be the same number. The ring is positioned out of flow precisely because
+      in flow it grew the control by 8px at the moment of pressing it.
+- [ ] After the rows land the label must be the site's own again, and every
+      loading attribute gone. Set a custom label first and confirm it is *that*
+      text that comes back, not "Show more".
+- [ ] Turn on Reduce Motion in the OS. The ring stays and stops turning; the
+      label still says "Loading…". This is the only animation in the
+      stylesheet — nothing that renders on page load may animate.
+- [ ] Keep pressing to the last page. The button **removes itself**, and it
+      leaves nothing visible behind — measure the leftover container's height,
+      it must be 0.
+- [ ] After each press, focus must land on the **first newly added article**,
+      not stay on the button and not jump to the top of the list.
+- [ ] **Switch JavaScript off entirely.** Show more is still there and is still
+      a link. Following it loads `?abio_page=2` server-rendered, with a link on
+      to page 3. Nothing becomes unreachable without scripting.
+- [ ] Break the endpoint — block `admin-ajax.php` in the browser's network
+      tools — and press it. The failure is announced, and the **next press
+      navigates** to the next page rather than doing nothing.
+- [ ] The script must load **only** on a page that rendered the button. Check
+      the source of a page with the pager and one with no control: neither may
+      request `author-bio.js`.
+- [ ] Call `admin-ajax.php?action=abio_more` by hand with hostile input: a user
+      ID that does not exist (400), `count=9999` (clamped to 50),
+      `template=99` (falls back to layout 1), and a private post type such as
+      `revision` (falls back to `post`, never lists private titles).
+- [ ] **Switch to the pager.** "Articles shown" now means articles *per page*,
+      and a `← Newer · Page 1 of N · Older →` control appears under the list.
+- [ ] Follow `Older →`. The URL gains `?abio_page=2`, the list changes, and the
+      page lands on the article list rather than at the top of the page — the
+      link carries `#abio-edits`.
+- [ ] Follow `← Newer` back from page 2. The URL must return to the page's own
+      address with **no `abio_page=1`** on it: page one has one address.
+- [ ] Check all three states for the status position. `Page 1 of N`, a middle
+      page, and `Page N of N` must print the status in the **same horizontal
+      place**; it must not slide sideways as the end links appear and vanish.
+      An absent end renders as nothing — never a greyed-out control.
+- [ ] Walk to the last page. There is no `Older →`, and the row count is
+      whatever the remainder is rather than a full page.
+- [ ] Hand-edit the URL to `?abio_page=999`. It must render the **last real
+      page**, not an empty section. An empty list takes the whole section — and
+      the pager with it — off the page, leaving no way back. Also try
+      `?abio_page=0` and `?abio_page=abc`: both are page one.
+- [ ] An author with exactly one page's worth of posts gets **no control at
+      all** in either mode — six posts with `count=6` shows nothing, seven
+      shows the control. A control that cannot do anything is not a control.
+- [ ] `hide="edits"` removes the list and its control together.
+- [ ] `[author_bio nav="more"]`, `nav="pager"` and `nav="none"` each override
+      the setting for one placement; blank follows it. The older
+      `paginate="1"` / `paginate="0"` still mean the pager and nothing, and an
+      explicit `nav` outranks them.
+- [ ] Check **both** controls on all ten templates. Each must sit under the
+      list, not beside the section heading — templates **2** and **9** lay
+      their sections out as a `label | content` grid, and a new child
+      auto-places into the narrow label column. Measure it rather than reading
+      the selector: at a container wide enough to keep both tracks, the
+      control's left edge and width must match the list's, not the 180/190px
+      label track's.
+- [ ] Look at the hairline above each control on all ten. There must be
+      exactly **one**. Eight lists close with their own rule and the control
+      adds none; **8** and **10** rule their rows from the top, so there the
+      control supplies the closing rule. This is written twice, once per
+      control — it is not shared.
+- [ ] Put the shortcode in a container narrower than 380px. The control becomes
+      a centred stack rather than letting the status collide with the links.
+- [ ] Query cost, measured with `SAVEQUERIES` rather than assumed. **Show more
+      must cost exactly what no control costs** — it buys the answer to "is
+      there another page" with one over-fetched row inside a query that was
+      happening anyway, so `no_found_rows` stays on. The pager costs one more
+      query, the `FOUND_ROWS()` call that supplies the total. Measured on the
+      SQLite lab: 15 queries with no control, 15 with Show more, 16 with the
+      pager.
+- [ ] Two `[author_bio]` blocks on one page share `abio_page` and therefore
+      turn together. That is the accepted trade for a readable URL, not a bug.

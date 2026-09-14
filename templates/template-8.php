@@ -178,17 +178,12 @@ $abio_t8_show_about = $a['bio'] || ! empty( $d['gallery']['items'] );
 				<section id="abio-edits" class="abio-t8__card">
 					<h2 class="abio-t8__card-heading"><?php esc_html_e( 'Activity', 'author-bio' ); ?></h2>
 					<ul class="abio-t8__activity">
-						<?php foreach ( $d['edits'] as $e ) : ?>
-							<li>
-								<span class="abio-t8__activity-date"><?php echo esc_html( $e['date'] ); ?></span>
-								<div class="abio-t8__activity-body">
-									<a href="<?php echo esc_url( $e['url'] ); ?>"><?php echo esc_html( $e['title'] ); ?></a>
-									<p><?php echo esc_html( $e['summary'] ); ?></p>
-								</div>
-								<span class="abio-t8__activity-status"><?php echo esc_html( $e['status'] ); ?></span>
-							</li>
-						<?php endforeach; ?>
+						<?php $abio_rows = $d['edits']; ?>
+						<?php include ABIO_PATH . 'templates/partial-edits-8.php'; ?>
 					</ul>
+
+					<?php include ABIO_PATH . 'templates/partial-pager.php'; ?>
+					<?php include ABIO_PATH . 'templates/partial-more.php'; ?>
 				</section>
 			<?php endif; ?>
 

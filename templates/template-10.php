@@ -122,20 +122,12 @@ $abio_t10_footer_cols  = (int) $abio_t10_show_creds + (int) $abio_t10_show_follo
 		<section id="abio-edits" class="abio-t10__edits">
 			<h2 class="abio-t10__heading"><?php esc_html_e( 'Recent work', 'author-bio' ); ?></h2>
 			<ul class="abio-t10__edits-list">
-				<?php foreach ( $d['edits'] as $e ) : ?>
-					<li>
-						<div class="abio-t10__edit-body">
-							<span class="abio-t10__edit-type"><?php echo esc_html( $e['type'] ); ?> · <?php echo esc_html( $e['status'] ); ?></span>
-							<h3 class="abio-t10__edit-title"><a href="<?php echo esc_url( $e['url'] ); ?>"><?php echo esc_html( $e['title'] ); ?></a></h3>
-							<p class="abio-t10__edit-summary"><?php echo esc_html( $e['summary'] ); ?></p>
-						</div>
-						<div class="abio-t10__edit-meta">
-							<span><?php echo esc_html( $e['date'] ); ?></span>
-							<span><?php echo esc_html( $e['readTime'] ); ?></span>
-						</div>
-					</li>
-				<?php endforeach; ?>
+				<?php $abio_rows = $d['edits']; ?>
+				<?php include ABIO_PATH . 'templates/partial-edits-10.php'; ?>
 			</ul>
+
+			<?php include ABIO_PATH . 'templates/partial-pager.php'; ?>
+			<?php include ABIO_PATH . 'templates/partial-more.php'; ?>
 		</section>
 	<?php endif; ?>
 

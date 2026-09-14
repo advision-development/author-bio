@@ -22,6 +22,8 @@ Put the shortcode in a page, or in your theme's `author.php`:
 | `post_type` | `post` (settings) | comma-separated post types for the article list |
 | `hide` | — | comma-separated sections to omit |
 | `others` | `2` | other-author cards; `0` disables |
+| `nav` | `more` (settings) | `more`, `pager` or `none` — the control under the article list |
+| `paginate` | — | the older spelling of `nav="pager"` / `nav="none"`; `nav` outranks it |
 
 Sections accepted by `hide`: `stats`, `gallery`, `focus`, `edits`,
 `experience`, `credentials`, `follows`, `others`, `pitch`, `breadcrumbs`.
@@ -29,6 +31,32 @@ Sections accepted by `hide`: `stats`, `gallery`, `focus`, `edits`,
 **Authors → Settings → Sections** carries site-wide toggles for the pitch box
 and the breadcrumb trail. A shortcode's `hide` can still suppress either on one
 page; the setting is the default, not an override of it.
+
+## The article list
+
+Under the list of an author's articles sits one control, chosen in **Authors →
+Settings → General**. "Articles shown" is the page size either way, and the
+control appears only once an author has published more than one page's worth.
+
+**Show more** is the default. Pressing it fetches the next articles and adds
+them to the list without leaving the page. Its text is yours to set, in the
+same place. While it is fetching it says "Loading…", dims, and refuses further
+presses; when the last page has been reached it removes itself.
+
+It is a link, not a button, and its `href` is the real next page. Where
+JavaScript does not run — and for a crawler — it stays a plain link that loads
+`?abio_page=2` from the server, so nothing in an author's back catalogue becomes
+unreachable. If a request fails, the next press follows that link instead.
+
+**Newer / Older** is the pager. It carries the page in the URL, so every page
+has its own address, and it replaces the list rather than adding to it. Two
+`[author_bio]` blocks on one page share `?abio_page=` and so turn together.
+
+**None** stops at the first `count` articles, which is what versions before
+1.6.0 did.
+
+A page number past the end renders the last real page rather than an empty
+section, in both modes.
 
 ## Templates
 

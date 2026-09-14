@@ -78,16 +78,12 @@ $a = $d['author'];
 			<section id="abio-edits" class="abio-t4__cell abio-t4__edits">
 				<h2 class="abio-eyebrow"><?php esc_html_e( 'Latest edits', 'author-bio' ); ?></h2>
 				<ul class="abio-t4__edits-list">
-					<?php foreach ( $d['edits'] as $e ) : ?>
-						<li>
-							<div class="abio-t4__edit-meta">
-								<span><?php echo esc_html( $e['date'] ); ?></span>
-								<span><?php echo esc_html( $e['status'] ); ?></span>
-							</div>
-							<h3><a href="<?php echo esc_url( $e['url'] ); ?>"><?php echo esc_html( $e['title'] ); ?></a></h3>
-						</li>
-					<?php endforeach; ?>
+					<?php $abio_rows = $d['edits']; ?>
+					<?php include ABIO_PATH . 'templates/partial-edits-4.php'; ?>
 				</ul>
+
+				<?php include ABIO_PATH . 'templates/partial-pager.php'; ?>
+				<?php include ABIO_PATH . 'templates/partial-more.php'; ?>
 			</section>
 		<?php endif; ?>
 

@@ -154,14 +154,12 @@ $abio_t9_n = 0;
 					?>
 				</h2>
 				<ul class="abio-t9__notes">
-					<?php foreach ( $d['edits'] as $e ) : ?>
-						<li>
-							<span class="abio-t9__note-date"><?php echo esc_html( $e['date'] ); ?></span>
-							<a href="<?php echo esc_url( $e['url'] ); ?>"><?php echo esc_html( $e['title'] ); ?></a>
-							<span class="abio-t9__note-type"><?php echo esc_html( $e['type'] ); ?> · <?php echo esc_html( $e['status'] ); ?></span>
-						</li>
-					<?php endforeach; ?>
+					<?php $abio_rows = $d['edits']; ?>
+					<?php include ABIO_PATH . 'templates/partial-edits-9.php'; ?>
 				</ul>
+
+				<?php include ABIO_PATH . 'templates/partial-pager.php'; ?>
+				<?php include ABIO_PATH . 'templates/partial-more.php'; ?>
 			</section>
 		<?php endif; ?>
 

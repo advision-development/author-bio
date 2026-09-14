@@ -161,7 +161,8 @@ class ABIO_Profile {
 	/**
 	 * Build the template data array.
 	 *
-	 * @param array $args count, post_type, others, hide
+	 * @param array $args count, post_type, others, hide, paginate, more,
+	 *                    template, page
 	 * @return array
 	 */
 	public function to_array( $args = array() ) {
@@ -170,18 +171,27 @@ class ABIO_Profile {
 			'post_type' => ABIO_Articles::post_types(),
 			'others'    => 2,
 			'hide'      => array(),
+			'paginate'  => false,
+			'more'      => false,
+			'template'  => 1,
+			'page'      => 1,
 		);
 
-		$args = array_merge( $defaults, $args );
-		$hide = (array) $args['hide'];
+		$args     = array_merge( $defaults, $args );
+		$hide     = (array) $args['hide'];
+		$paginate = ! empty( $args['paginate'] );
+		$more     = ! $paginate && ! empty( $args['more'] );
 
 		$edits = in_array( 'edits', $hide, true )
-			? array()
-			: ABIO_Articles::for_user(
+			? ABIO_Articles::no_page()
+			: ABIO_Articles::page_for_user(
 				$this->user_id,
 				array(
 					'count'     => $args['count'],
 					'post_type' => $args['post_type'],
+					'paginate'  => $paginate,
+					'more'      => $more,
+					'page'      => (int) $args['page'],
 				)
 			);
 
@@ -191,7 +201,7 @@ class ABIO_Profile {
 			'stats'       => in_array( 'stats', $hide, true ) ? array() : ABIO_Stats::resolve( $this->stat_config(), $this->user_id ),
 			'gallery'     => in_array( 'gallery', $hide, true ) ? $this->empty_gallery() : $this->gallery(),
 			'focus'       => in_array( 'focus', $hide, true ) ? array() : $this->focus(),
-			'edits'       => $edits,
+			'edits'       => $edits['rows'],
 			'experience'  => in_array( 'experience', $hide, true ) ? array() : $this->rows( 'experience' ),
 			'credentials' => in_array( 'credentials', $hide, true ) ? array() : $this->strings( 'credentials' ),
 			'follows'     => in_array( 'follows', $hide, true ) ? array() : $this->rows( 'follows' ),
@@ -200,9 +210,78 @@ class ABIO_Profile {
 		);
 
 		$data['breadcrumbs'] = in_array( 'breadcrumbs', $hide, true ) ? array() : $this->breadcrumbs();
+		$data['edits_pager'] = self::edits_pager( $edits, $paginate );
+		$data['edits_more']  = $this->edits_more( $edits, $more, $args );
 		$data['nav']         = $this->nav( $data );
 
 		return $data;
+	}
+
+	/**
+	 * The article pager, as data.
+	 *
+	 * Empty unless there is a second page to reach: one page of articles with
+	 * "Page 1 of 1" under it is a control that cannot do anything, and absence
+	 * renders as less page.
+	 *
+	 * Built here rather than in the templates so that the site-wide setting,
+	 * the shortcode attribute and hide="edits" all collapse to the same empty
+	 * array, and the ten views stay dumb.
+	 *
+	 * @param array $edits    Return value of ABIO_Articles::page_for_user().
+	 * @param bool  $paginate
+	 * @return array
+	 */
+	private static function edits_pager( $edits, $paginate ) {
+		$pages = isset( $edits['pages'] ) ? (int) $edits['pages'] : 0;
+
+		if ( ! $paginate || $pages < 2 ) {
+			return array();
+		}
+
+		$page = isset( $edits['page'] ) ? (int) $edits['page'] : 1;
+
+		return array(
+			'page'  => $page,
+			'pages' => $pages,
+			'total' => isset( $edits['total'] ) ? (int) $edits['total'] : 0,
+			'prev'  => $page > 1 ? ABIO_Articles::page_url( $page - 1 ) : '',
+			'next'  => $page < $pages ? ABIO_Articles::page_url( $page + 1 ) : '',
+		);
+	}
+
+	/**
+	 * The Show more control, as data.
+	 *
+	 * Empty unless another page exists, for the same reason the pager is: a
+	 * control that cannot do anything is less page, not more. Carries what the
+	 * request for the next page needs — who, how many, of what, and in which
+	 * layout — because the endpoint that answers it has no shortcode to read.
+	 *
+	 * @param array $edits Return value of ABIO_Articles::page_for_user().
+	 * @param bool  $more
+	 * @param array $args  to_array()'s resolved arguments.
+	 * @return array
+	 */
+	private function edits_more( $edits, $more, $args ) {
+		if ( ! $more || empty( $edits['has_more'] ) ) {
+			return array();
+		}
+
+		$page = isset( $edits['page'] ) ? (int) $edits['page'] : 1;
+
+		return array(
+			'page'      => $page,
+			'next'      => $page + 1,
+			// Without scripting this is the whole control: a plain link to the
+			// next page of the same list, at an address that works on its own.
+			'url'       => ABIO_Articles::page_url( $page + 1 ),
+			'label'     => ABIO_Settings::show_more_label(),
+			'user'      => (int) $this->user_id,
+			'count'     => (int) $args['count'],
+			'post_type' => implode( ',', (array) $args['post_type'] ),
+			'template'  => (int) $args['template'],
+		);
 	}
 
 	/**

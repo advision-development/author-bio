@@ -41,6 +41,8 @@ class ABIO_Shortcode {
 				'post_type' => '',
 				'hide'      => '',
 				'others'    => '2',
+				'paginate'  => '',
+				'nav'       => '',
 			),
 			is_array( $atts ) ? $atts : array(),
 			self::TAG
@@ -63,6 +65,8 @@ class ABIO_Shortcode {
 
 		$count = '' === $atts['count'] ? (int) ABIO_Settings::get( 'default_count', 6 ) : absint( $atts['count'] );
 
+		$nav = self::nav_mode( $atts );
+
 		$d = $profile->to_array(
 			array(
 				// Mirrors the cap ABIO_Settings::sanitize() applies to the site-wide
@@ -71,10 +75,23 @@ class ABIO_Shortcode {
 				'post_type' => ABIO_Articles::post_types( (string) $atts['post_type'] ),
 				'others'    => absint( $atts['others'] ),
 				'hide'      => $hide,
+				'paginate'  => 'pager' === $nav,
+				'more'      => 'more' === $nav,
+				'template'  => $number,
+				// One query variable for the page, so two [author_bio] blocks on
+				// one page turn together. That is the trade for a readable URL.
+				'page'      => ABIO_Articles::current_page(),
 			)
 		);
 
 		ABIO_Assets::enqueue();
+
+		// Only the Show more control needs scripting, and it is absent unless
+		// there is another page to fetch — so a page that cannot use the script
+		// never loads it.
+		if ( ! empty( $d['edits_more'] ) ) {
+			ABIO_Assets::enqueue_script();
+		}
 
 		ob_start();
 
@@ -103,6 +120,31 @@ class ABIO_Shortcode {
 		echo ABIO_Schema::profile_page( $d, $profile ); // phpcs:ignore WordPress.Security.EscapeOutput
 
 		return ob_get_clean();
+	}
+
+	/**
+	 * Which control sits under the article list, for this one placement.
+	 *
+	 * Blank follows Authors → Settings, so a page can carry a bio with a Show
+	 * more button and another with none. `paginate` predates the three modes
+	 * and still means what it meant — the pager, or nothing — but an explicit
+	 * `nav` outranks it.
+	 *
+	 * @param array $atts
+	 * @return string One of ABIO_Settings::article_navs().
+	 */
+	private static function nav_mode( $atts ) {
+		$nav = sanitize_key( (string) $atts['nav'] );
+
+		if ( '' !== $nav ) {
+			return array_key_exists( $nav, ABIO_Settings::article_navs() ) ? $nav : ABIO_Settings::articles_nav();
+		}
+
+		if ( '' !== (string) $atts['paginate'] ) {
+			return '0' !== (string) $atts['paginate'] ? 'pager' : 'none';
+		}
+
+		return ABIO_Settings::articles_nav();
 	}
 
 	/**
