@@ -32,6 +32,9 @@ header is the step that cannot be skipped.
 #    Verify they agree before committing — this must print one distinct value:
 grep -ho "1\.[0-9]*\.[0-9]*" author-bio.php readme.txt | sort -u
 
+#    And the shipped .min assets must match their sources — exit 0, two "ok":
+php bin/minify.php --check
+
 git commit -am "release: 1.1.0"
 git push origin main
 
@@ -354,7 +357,19 @@ when editing them.
 - Prefixes: `ABIO_` classes, `abio_` functions/options, `_abio_` meta,
   `abio-`/`--abio-` CSS. No exceptions.
 - PHP 7.4 floor, WordPress 6.0 floor, **zero dependencies** — no Composer, no
-  npm, no build step, no ACF. Deliberate; preserve it.
+  npm, no ACF. Deliberate; preserve it. The one generated artefact is the pair
+  of front-end `.min` files, and the generator is `bin/minify.php`: plain PHP,
+  no packages, committed output, so a checkout still installs as-is. Keep it
+  that way — do not swap it for a Node toolchain.
+- **Edit `author-bio.css` / `author-bio.js`, never the `.min` files**, then run
+  `php bin/minify.php` and commit both. The front end loads the `.min` copies
+  (the sources only under `SCRIPT_DEBUG`), so an edit to a source alone changes
+  nothing on a live site — and one made to a `.min` alone is overwritten by the
+  next run. Semrush flagged the unminified files on bookmakersreview, which is
+  why they exist. The minifier only strips comments and whitespace; it was
+  verified by normalising source and output through lightningcss and terser and
+  getting identical results. Its JS pass cannot handle regex or template
+  literals — read its header before adding either to the script.
 - Meta keys only via `ABIO_Fields::meta_key()`.
 - Text domain `author-bio` on every translation call.
 - Escape at output: `esc_html` / `esc_attr` / `esc_url`; `wp_kses_post` for the

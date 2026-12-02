@@ -382,4 +382,10 @@ the folder the plugin installs into, so it stays `author-bio/` every time.
 
 ## Requirements
 
-WordPress 6.0+, PHP 7.4+. No Composer, no npm, no build step, no ACF.
+WordPress 6.0+, PHP 7.4+. No Composer, no npm, no ACF.
+
+The front end loads `author-bio.min.css` and `author-bio.min.js`, generated
+from the commented sources by `php bin/minify.php` and committed. With
+`SCRIPT_DEBUG` on, the sources are served instead. After editing either
+source, re-run the script; `php bin/minify.php --check` fails if a committed
+`.min` file is out of date.

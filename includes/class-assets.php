@@ -14,16 +14,21 @@ class ABIO_Assets {
 	const SCRIPT = 'abio-more';
 
 	public static function register() {
+		// The .min files are generated from the sources by bin/minify.php and
+		// committed. SCRIPT_DEBUG serves the commented sources instead, as
+		// core does with its own assets.
+		$min = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
+
 		wp_register_style(
 			self::HANDLE,
-			ABIO_URL . 'assets/css/author-bio.css',
+			ABIO_URL . 'assets/css/author-bio' . $min . '.css',
 			array(),
 			ABIO_VERSION
 		);
 
 		wp_register_script(
 			self::SCRIPT,
-			ABIO_URL . 'assets/js/author-bio.js',
+			ABIO_URL . 'assets/js/author-bio' . $min . '.js',
 			array(),
 			ABIO_VERSION,
 			true

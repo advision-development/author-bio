@@ -465,7 +465,7 @@ it. On bookmakersreview `martin-green` has around 730.
       navigates** to the next page rather than doing nothing.
 - [ ] The script must load **only** on a page that rendered the button. Check
       the source of a page with the pager and one with no control: neither may
-      request `author-bio.js`.
+      request `author-bio.min.js` (or `author-bio.js` under `SCRIPT_DEBUG`).
 - [ ] Call `admin-ajax.php?action=abio_more` by hand with hostile input: a user
       ID that does not exist (400), `count=9999` (clamped to 50),
       `template=99` (falls back to layout 1), and a private post type such as
