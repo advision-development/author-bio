@@ -29,14 +29,24 @@ class ABIO_Updater {
 	const TTL_FAIL = 30 * MINUTE_IN_SECONDS;
 
 	/**
-	 * Core calls this once per update check, for this plugin only.
+	 * Core calls this once per update check for every plugin whose Update URI is
+	 * on github.com — not only this one — so it must answer for itself alone.
+	 *
+	 * It used to answer for all of them: on a site that also ran Sticky Until
+	 * (another Advision plugin updating from GitHub), core was told Sticky Until's
+	 * update was author-bio-1.7.1.zip, and "update now" would have installed this
+	 * plugin over it. Any other plugin's request is handed back untouched.
 	 *
 	 * @param array|false $update      Existing update payload, or false.
-	 * @param array       $plugin_data Headers from this plugin's main file.
+	 * @param array       $plugin_data Headers from the plugin's main file.
 	 * @param string      $plugin_file Plugin basename, e.g. author-bio/author-bio.php.
 	 * @return array|false
 	 */
 	public static function check( $update, $plugin_data, $plugin_file ) {
+		if ( plugin_basename( ABIO_FILE ) !== $plugin_file ) {
+			return $update;
+		}
+
 		$release = self::latest_release();
 
 		if ( ! $release ) {
